@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ScanIA">
+<meta name="theme-color" content="#0f1117">
+<title>ScanIA</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #22263a;
+  --border: #2e3350;
+  --accent: #4f6ef7;
+  --accent2: #7c3aed;
+  --green: #10b981;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 72px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,'SF Pro Display','Segoe UI',system-ui,sans-serif;}
+
+/* ── APP SHELL ── */
+#app{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top);}
+
+/* ── TOP BAR ── */
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;}
+.topbar-title{font-size:17px;font-weight:700;position:absolute;left:50%;transform:translateX(-50%);}
+.topbar-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;}
+.logo-pill{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:none;color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;}
+.icon-btn:active{background:var(--border);}
+
+/* ── PAGES ── */
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 8px);}
+.page{opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .2s,transform .2s;}
+.page.active{opacity:1;pointer-events:all;transform:translateX(0);}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{height:calc(var(--nav-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;position:relative;z-index:100;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:10px 0;position:relative;}
+.nav-icon{font-size:22px;line-height:1;}
+.nav-label{font-size:10px;color:var(--text3);font-weight:500;transition:color .15s;}
+.nav-item.active .nav-label{color:var(--accent);}
+.nav-item.active .nav-icon{filter:none;}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 20px);background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+
+/* ── SCAN BTN (center) ── */
+.nav-scan{flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;top:-10px;}
+.scan-circle{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 20px rgba(79,110,247,.5);transition:transform .1s,box-shadow .1s;}
+.nav-scan:active .scan-circle{transform:scale(.93);box-shadow:0 2px 10px rgba(79,110,247,.3);}
+
+/* ══════════ PAGE: ACCUEIL ══════════ */
+.hero{padding:20px 18px 0;}
+.greeting{font-size:22px;font-weight:700;margin-bottom:4px;}
+.greeting span{color:var(--accent);}
+.sub{font-size:14px;color:var(--text2);}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center;}
+.stat-val{font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:3px;}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 10px;}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;}
+.section-link{font-size:13px;color:var(--accent);}
+
+/* Contrats cards */
+.contracts-scroll{display:flex;gap:12px;padding:0 18px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.contracts-scroll::-webkit-scrollbar{display:none;}
+.contract-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:140px;flex-shrink:0;cursor:pointer;transition:all .15s;}
+.contract-card:active{transform:scale(.97);}
+.cc-dot{width:12px;height:12px;border-radius:50%;margin-bottom:8px;}
+.cc-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;}
+.cc-count{font-size:12px;color:var(--text2);}
+.add-contract-card{border:2px dashed var(--border);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text3);}
+.add-contract-card span:first-child{font-size:22px;}
+.add-contract-card span:last-child{font-size:11px;}
+
+/* Recent docs */
+.doc-row{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;transition:background .1s;}
+.doc-row:active{background:var(--surface2);}
+.doc-thumb{width:44px;height:44px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0;}
+.doc-thumb img{width:100%;height:100%;object-fit:cover;}
+.doc-row-info{flex:1;min-width:0;}
+.doc-row-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.doc-row-sub{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;margin-top:2px;}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.dot-green{background:var(--green);}
+.dot-orange{background:var(--orange);}
+.chevron{color:var(--text3);font-size:16px;}
+
+/* ══════════ PAGE: DOCUMENTS ══════════ */
+.search-wrap{padding:12px 18px;}
+.search-inner{position:relative;}
+.search-inner input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 14px 11px 40px;color:var(--text);font-size:15px;outline:none;-webkit-appearance:none;}
+.search-inner input:focus{border-color:var(--accent);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--text3);}
+.filter-row{display:flex;gap:8px;padding:0 18px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.chip{padding:7px 14px;border-radius:20px;font-size:13px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--text2);white-space:nowrap;cursor:pointer;transition:all .15s;flex-shrink:0;}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* Doc list */
+.docs-list{display:flex;flex-direction:column;}
+.doc-item{display:flex;align-items:center;gap:13px;padding:13px 18px;cursor:pointer;transition:background .1s;position:relative;}
+.doc-item:active{background:var(--surface);}
+.doc-item::after{content:'';position:absolute;bottom:0;left:73px;right:18px;height:1px;background:var(--border);}
+.di-thumb{width:48px;height:48px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;}
+.di-thumb img{width:100%;height:100%;object-fit:cover;}
+.di-info{flex:1;min-width:0;}
+.di-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.di-contract{font-size:12px;color:var(--text2);margin-top:2px;display:flex;align-items:center;gap:5px;}
+.di-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;flex-shrink:0;}
+.badge-done{background:rgba(16,185,129,.15);color:var(--green);}
+.badge-pending{background:rgba(245,158,11,.15);color:var(--orange);}
+
+/* ══════════ PAGE: CONTRATS ══════════ */
+.contract-list-full{display:flex;flex-direction:column;gap:0;}
+.cl-item{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;transition:background .1s;position:relative;}
+.cl-item:active{background:var(--surface);}
+.cl-item::after{content:'';position:absolute;bottom:0;left:62px;right:18px;height:1px;background:var(--border);}
+.cl-color{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.cl-info{flex:1;min-width:0;}
+.cl-name{font-size:15px;font-weight:600;}
+.cl-meta{font-size:12px;color:var(--text2);margin-top:2px;}
+.cl-count{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text2);}
+.add-btn-full{margin:18px;padding:15px;border-radius:14px;border:2px dashed var(--border);background:transparent;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;}
+.add-btn-full:active{background:rgba(79,110,247,.07);}
+
+/* ══════════ CAMERA OVERLAY ══════════ */
+#cameraOverlay{position:fixed;inset:0;background:#000;z-index:500;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s;}
+#cameraOverlay.open{opacity:1;pointer-events:all;}
+.cam-topbar{padding:calc(var(--safe-top) + 12px) 20px 12px;display:flex;align-items:center;justify-content:space-between;}
+.cam-close{background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px);}
+.cam-title{color:#fff;font-size:16px;font-weight:600;}
+.cam-viewfinder{flex:1;position:relative;overflow:hidden;}
+#camVideo{width:100%;height:100%;object-fit:cover;}
+/* Document frame guide */
+.doc-frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80%;aspect-ratio:0.707;border:2px solid rgba(255,255,255,.6);border-radius:12px;pointer-events:none;}
+.doc-frame::before,.doc-frame::after{content:'';position:absolute;width:24px;height:24px;border-color:#fff;border-style:solid;border-radius:3px;}
+.doc-frame::before{top:-2px;left:-2px;border-width:3px 0 0 3px;}
+.doc-frame::after{bottom:-2px;right:-2px;border-width:0 3px 3px 0;}
+.frame-corner{position:absolute;width:24px;height:24px;border-color:#fff;border-style:solid;border-radius:3px;}
+.frame-tr{top:-2px;right:-2px;border-width:3px 3px 0 0;}
+.frame-bl{bottom:-2px;left:-2px;border-width:0 0 3px 3px;}
+.cam-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:13px;padding:8px 16px;border-radius:20px;backdrop-filter:blur(10px);white-space:nowrap;}
+.cam-controls{padding:20px 40px calc(var(--safe-bottom) + 20px);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.8));}
+.cam-action{background:transparent;border:none;color:#fff;font-size:13px;cursor:pointer;opacity:.7;width:60px;text-align:center;}
+.shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:4px solid rgba(255,255,255,.4);cursor:pointer;transition:transform .1s,opacity .1s;flex-shrink:0;}
+.shutter:active{transform:scale(.88);opacity:.7;}
+.cam-gallery-btn{width:54px;height:54px;border-radius:12px;background:var(--surface2);border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;overflow:hidden;position:relative;}
+.cam-gallery-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+#camCanvas{display:none;}
+
+/* Flash effect */
+.flash{position:fixed;inset:0;background:#fff;z-index:600;opacity:0;pointer-events:none;transition:opacity .05s;}
+.flash.go{opacity:1;}
+
+/* ══════════ DETAIL SHEET ══════════ */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;opacity:0;pointer-events:none;transition:opacity .25s;}
+.sheet-overlay.open{opacity:1;pointer-events:all;}
+.sheet{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-radius:22px 22px 0 0;z-index:301;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,1,.23,1);max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--safe-bottom) + 16px);}
+.sheet.open{transform:translateY(0);}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 16px;}
+.sheet-preview{margin:0 20px 16px;background:var(--surface2);border-radius:14px;height:200px;display:flex;align-items:center;justify-content:center;font-size:72px;overflow:hidden;}
+.sheet-preview img{width:100%;height:100%;object-fit:contain;}
+.sheet-row{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.sheet-label{font-size:13px;color:var(--text2);}
+.sheet-val{font-size:14px;font-weight:500;}
+.sheet-actions{display:flex;gap:10px;padding:16px 20px 0;}
+.btn-full{flex:1;padding:15px;border-radius:14px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:all .15s;}
+.btn-full:active{transform:scale(.97);}
+.btn-blue{background:var(--accent);color:#fff;}
+.btn-red{background:rgba(239,68,68,.15);color:var(--red);}
+.sheet-contract-row{padding:16px 20px;}
+.sheet-contract-row label{font-size:13px;color:var(--text2);display:block;margin-bottom:8px;}
+.contract-picker{display:flex;flex-direction:column;gap:8px;}
+.cp-option{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;transition:all .15s;}
+.cp-option:active{transform:scale(.98);}
+.cp-option.selected{border-color:var(--accent);background:rgba(79,110,247,.08);}
+.cp-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.cp-name{font-size:14px;font-weight:500;flex:1;}
+.cp-check{color:var(--accent);font-size:18px;}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 0;}
+.tag{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;background:rgba(79,110,247,.15);color:#93c5fd;}
+
+/* ══════════ MODAL: ADD CONTRACT ══════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:400;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:22px 22px 0 0;width:100%;padding:20px 20px calc(var(--safe-bottom) + 20px);transform:translateY(100%);transition:transform .3s cubic-bezier(.32,1,.23,1);}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal h2{font-size:18px;font-weight:700;margin-bottom:20px;text-align:center;}
+.form-field{margin-bottom:14px;}
+.form-field label{font-size:12px;color:var(--text2);display:block;margin-bottom:6px;font-weight:500;}
+.form-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-size:15px;outline:none;-webkit-appearance:none;}
+.form-field input:focus{border-color:var(--accent);}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;}
+.color-swatch{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s;}
+.color-swatch.selected{border-color:#fff;transform:scale(1.15);}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+
+/* ══════════ AI INDICATOR ══════════ */
+.ai-bar{background:var(--surface);border-top:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+.ai-dot.working{background:var(--orange);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-text{font-size:13px;color:var(--text2);flex:1;}
+.progress-pill{height:4px;background:var(--surface2);border-radius:2px;flex:1;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;width:0%;transition:width .4s;}
+
+/* ══════════ TOAST ══════════ */
+.toasts{position:fixed;top:calc(var(--safe-top) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:9999;width:calc(100% - 36px);max-width:360px;pointer-events:none;}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:500;text-align:center;backdrop-filter:blur(20px);animation:toastIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.toast-success{border-color:var(--green);color:#6ee7b7;}
+.toast-info{border-color:var(--border);color:var(--text2);}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════ EMPTY ══════════ */
+.empty{text-align:center;padding:60px 30px;}
+.empty-icon{font-size:56px;margin-bottom:14px;opacity:.3;}
+.empty p{color:var(--text2);font-size:14px;line-height:1.6;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-pill">🤖</div>
+      ScanIA
+    </div>
+    <div class="topbar-title" id="topbarTitle"></div>
+    <button class="icon-btn" onclick="exportAll()" title="Exporter">📤</button>
+  </div>
+
+  <!-- PAGES -->
+  <div class="pages">
+
+    <!-- PAGE: ACCUEIL -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="greeting">Bonjour 👋<br><span>Scannez vos documents</span></div>
+        <div class="sub">L'IA classe automatiquement chaque papier</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val" id="s1">0</div><div class="stat-lbl">Documents</div></div>
+        <div class="stat-card"><div class="stat-val" id="s2">0</div><div class="stat-lbl">Classés</div></div>
+        <div class="stat-card"><div class="stat-val" id="s3">0</div><div class="stat-lbl">Contrats</div></div>
+      </div>
+
+      <div class="section-head">
+        <span class="section-title">Contrats</span>
+        <span class="section-link" onclick="goPage('contracts')">Voir tout</span>
+      </div>
+      <div class="contracts-scroll" id="contractsScroll">
+        <div class="contract-card add-contract-card" onclick="openAddContract()">
+          <span>＋</span><span>Nouveau</span>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:8px">
+        <span class="section-title">Récents</span>
+        <span class="section-link" onclick="goPage('docs')">Voir tout</span>
+      </div>
+      <div id="recentDocs"></div>
+    </div>
+
+    <!-- PAGE: DOCUMENTS -->
+    <div class="page" id="page-docs">
+      <div class="search-wrap">
+        <div class="search-inner">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Rechercher..." id="searchInput" oninput="renderDocs()">
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="chip active" onclick="setFilter('all',this)">Tous</div>
+        <div class="chip" onclick="setFilter('done',this)">Classés ✓</div>
+        <div class="chip" onclick="setFilter('pending',this)">En attente ⚠</div>
+      </div>
+      <div id="docsList" class="docs-list"></div>
+      <div class="empty" id="docsEmpty" style="display:none">
+        <div class="empty-icon">📂</div>
+        <p>Aucun document.<br>Appuyez sur 📷 pour scanner.</p>
+      </div>
+    </div>
+
+    <!-- PAGE: CONTRATS -->
+    <div class="page" id="page-contracts">
+      <div class="contract-list-full" id="contractListFull"></div>
+      <button class="add-btn-full" onclick="openAddContract()">＋ Nouveau contrat</button>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- AI BAR -->
+  <div class="ai-bar" id="aiBar">
+    <div class="ai-dot" id="aiDot"></div>
+    <div class="ai-text" id="aiText">IA prête</div>
+    <div class="progress-pill"><div class="progress-fill" id="pFill"></div></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="goPage('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Accueil</span>
+    </div>
+    <div class="nav-item" id="nav-docs" onclick="goPage('docs')">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">Documents</span>
+      <div class="nav-badge" id="pendingBadge" style="display:none">0</div>
+    </div>
+    <div class="nav-scan" onclick="openCamera()">
+      <div class="scan-circle">📷</div>
+    </div>
+    <div class="nav-item" id="nav-contracts" onclick="goPage('contracts')">
+      <span class="nav-icon">📁</span>
+      <span class="nav-label">Contrats</span>
+    </div>
+    <div class="nav-item" onclick="autoClassifyAll()">
+      <span class="nav-icon">🤖</span>
+      <span class="nav-label">Classer</span>
+    </div>
+  </div>
+</div>
+
+<!-- CAMERA OVERLAY -->
+<div id="cameraOverlay">
+  <div class="cam-topbar">
+    <button class="cam-close" onclick="closeCamera()">✕</button>
+    <span class="cam-title">Scanner un document</span>
+    <div style="width:40px"></div>
+  </div>
+  <div class="cam-viewfinder">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="doc-frame">
+      <div class="frame-corner frame-tr"></div>
+      <div class="frame-corner frame-bl"></div>
+    </div>
+    <div class="cam-hint">Cadrez le document dans le rectangle</div>
+  </div>
+  <div class="cam-controls">
+    <div class="cam-gallery-btn">
+      📷
+      <input type="file" accept="image/*" multiple onchange="handleFiles(this.files);closeCamera()">
+    </div>
+    <button class="shutter" onclick="capturePhoto()"></button>
+    <button class="cam-action" onclick="closeCamera()" style="color:#fff">Annuler</button>
+  </div>
+  <canvas id="camCanvas"></canvas>
+</div>
+
+<!-- FLASH -->
+<div class="flash" id="flash"></div>
+
+<!-- DETAIL SHEET -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-preview" id="sheetPreview">📄</div>
+  <div class="sheet-row"><span class="sheet-label">Nom</span><span class="sheet-val" id="sName" style="max-width:60%;text-align:right;word-break:break-all;font-size:13px">—</span></div>
+  <div class="sheet-row"><span class="sheet-label">Type détecté</span><span class="sheet-val" id="sType">—</span></div>
+  <div class="sheet-row"><span class="sheet-label">Taille</span><span class="sheet-val" id="sSize">—</span></div>
+  <div class="sheet-row"><span class="sheet-label">Date</span><span class="sheet-val" id="sDate">—</span></div>
+  <div class="sheet-row"><span class="sheet-label">Confiance IA</span><span class="sheet-val" id="sConf" style="color:var(--accent)">—</span></div>
+  <div class="tags-wrap" id="sTags"></div>
+  <div class="sheet-contract-row">
+    <label>Assigner au contrat</label>
+    <div class="contract-picker" id="sheetPicker"></div>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-full btn-blue" onclick="autoClassifyOne()">🤖 Reclasser IA</button>
+    <button class="btn-full btn-red" onclick="deleteDoc()">Supprimer</button>
+  </div>
+</div>
+
+<!-- ADD CONTRACT MODAL -->
+<div class="modal-overlay" id="contractModal">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <h2>Nouveau contrat</h2>
+    <div class="form-field">
+      <label>Nom du contrat *</label>
+      <input id="cName" type="text" placeholder="Ex: Dupont — Volets 2024" autocapitalize="words">
+    </div>
+    <div class="form-field">
+      <label>Nom du client</label>
+      <input id="cClient" type="text" placeholder="Dupont" autocapitalize="words">
+    </div>
+    <div class="form-field">
+      <label>Référence</label>
+      <input id="cRef" type="text" placeholder="REF-2024-001" autocapitalize="characters">
+    </div>
+    <div class="form-field">
+      <label>Mots-clés pour l'IA (séparés par virgule)</label>
+      <input id="cKw" type="text" placeholder="volet, facture, installation, devis">
+    </div>
+    <div class="form-field">
+      <label>Couleur</label>
+      <div class="color-row" id="colorRow"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-full" style="background:var(--surface2);color:var(--text2)" onclick="closeModal()">Annuler</button>
+      <button class="btn-full btn-blue" onclick="saveContract()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let docs = JSON.parse(localStorage.getItem('scanai_docs')||'[]');
+let contracts = JSON.parse(localStorage.getItem('scanai_contracts')||'[]');
+let currentPage = 'home';
+let activeFilter = 'all';
+let selectedDocId = null;
+let camStream = null;
+let selectedColor = '#4f6ef7';
+
+const COLORS = ['#4f6ef7','#7c3aed','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#f97316','#84cc16'];
+
+const DOC_KEYWORDS = {
+  facture:  {kw:['facture','invoice','fact','montant','tva','ttc','ht','paiement','règlement'],icon:'🧾'},
+  devis:    {kw:['devis','estimation','offre','proposition','tarif','prix'],icon:'📋'},
+  contrat:  {kw:['contrat','accord','convention','signature','avenant','engagement'],icon:'📝'},
+  commande: {kw:['commande','bon de commande','order','bon commande','référence'],icon:'🛒'},
+  plan:     {kw:['plan','schéma','technique','mesure','dimension','blueprint'],icon:'📐'},
+  photo:    {kw:['photo','chantier','installation','avant','après','vis'],icon:'📷'},
+  courrier: {kw:['lettre','courrier','objet','madame','monsieur','cordialement','cher'],icon:'✉️'},
+  rapport:  {kw:['rapport','compte-rendu','bilan','synthèse','procès-verbal','pv'],icon:'📊'},
+};
+
+function save(){
+  localStorage.setItem('scanai_docs',JSON.stringify(docs));
+  localStorage.setItem('scanai_contracts',JSON.stringify(contracts));
+}
+
+// ══════════════════════════════════════════
+// IA ENGINE
+// ══════════════════════════════════════════
+function aiClassify(doc){
+  const n = (doc.name||'').toLowerCase();
+  const ext = n.split('.').pop();
+
+  // Type de document
+  let dtype='fichier', dicon='📄';
+  for(const[t,d] of Object.entries(DOC_KEYWORDS)){
+    if(d.kw.some(k=>n.includes(k))){dtype=t;dicon=d.icon;break;}
+  }
+  if(['jpg','jpeg','png','heic','heif','webp'].includes(ext)){dicon='🖼️';if(dtype==='fichier')dtype='photo';}
+  if(ext==='pdf') dicon='📕';
+  if(['doc','docx'].includes(ext)) dicon='📘';
+
+  // Tags
+  const tags=[ext.toUpperCase()];
+  for(const[t,d] of Object.entries(DOC_KEYWORDS)){
+    if(d.kw.some(k=>n.includes(k))) tags.push(t);
+  }
+
+  // Trouver le contrat
+  let best=null, bestScore=0;
+  for(const c of contracts){
+    let s=0;
+    const kws=(c.keywords||'').toLowerCase().split(',').map(k=>k.trim()).filter(Boolean);
+    for(const kw of kws) if(kw&&n.includes(kw)) s+=3;
+    if(c.client&&n.includes(c.client.toLowerCase())) s+=5;
+    if(c.ref&&n.includes(c.ref.toLowerCase())) s+=4;
+    if(s>bestScore){bestScore=s;best=c.id;}
+  }
+  const conf = best ? Math.min(97, 55+bestScore*6) : 0;
+  return {contractId:best, docType:dtype, docIcon:dicon, tags:[...new Set(tags)].slice(0,6), confidence:conf};
+}
+
+// ══════════════════════════════════════════
+// FILE HANDLING
+// ══════════════════════════════════════════
+function handleFiles(files){
+  const arr=Array.from(files);
+  if(!arr.length) return;
+  setAI('working',`Analyse de ${arr.length} fichier(s)…`);
+  let done=0;
+  arr.forEach((f,i)=>{
+    setTimeout(()=>{
+      const r=new FileReader();
+      r.onload=e=>{
+        const doc={
+          id:Date.now()+Math.random(),name:f.name,size:f.size,
+          type:f.type,data:e.target.result,
+          date:new Date().toLocaleDateString('fr-FR'),
+          contractId:null,docType:'fichier',docIcon:'📄',tags:[],status:'pending',confidence:0
+        };
+        const res=aiClassify(doc);
+        Object.assign(doc,{contractId:res.contractId,docType:res.docType,docIcon:res.docIcon,tags:res.tags,confidence:res.confidence,status:res.contractId?'done':'pending'});
+        docs.unshift(doc);
+        done++;
+        setProg(done/arr.length*100,`${done}/${arr.length} traités`);
+        if(done===arr.length){save();renderAll();setAI('ready','IA prête');toast(`✅ ${arr.length} document(s) ajouté(s)`,'success');}
+      };
+      r.readAsDataURL(f);
+    },i*100);
+  });
+}
+
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+function renderAll(){
+  renderStats();
+  renderContractsScroll();
+  renderRecentDocs();
+  renderDocs();
+  renderContractsFull();
+  updateBadge();
+}
+
+function renderStats(){
+  document.getElementById('s1').textContent=docs.length;
+  document.getElementById('s2').textContent=docs.filter(d=>d.status==='done').length;
+  document.getElementById('s3').textContent=contracts.length;
+}
+
+function renderContractsScroll(){
+  const el=document.getElementById('contractsScroll');
+  el.innerHTML='<div class="contract-card add-contract-card" onclick="openAddContract()"><span>＋</span><span>Nouveau</span></div>';
+  contracts.forEach(c=>{
+    const cnt=docs.filter(d=>d.contractId===c.id).length;
+    const div=document.createElement('div');
+    div.className='contract-card';
+    div.onclick=()=>{goPage('docs');filterByContract(c.id);};
+    div.innerHTML=`<div class="cc-dot" style="background:${c.color}"></div><div class="cc-name">${c.name}</div><div class="cc-count">${cnt} doc${cnt>1?'s':''}</div>`;
+    el.appendChild(div);
+  });
+}
+
+function renderRecentDocs(){
+  const el=document.getElementById('recentDocs');
+  const recent=docs.slice(0,6);
+  if(!recent.length){el.innerHTML='<div class="empty"><div class="empty-icon">📂</div><p>Aucun document.<br>Appuyez sur 📷 pour commencer.</p></div>';return;}
+  el.innerHTML=recent.map(d=>{
+    const c=contracts.find(x=>x.id===d.contractId);
+    const isImg=d.type&&d.type.startsWith('image/');
+    return `<div class="doc-row" onclick="openDetail(${JSON.stringify(d.id)})">
+      <div class="doc-thumb">${isImg&&d.data?`<img src="${d.data}">`:`<span>${d.docIcon}</span>`}</div>
+      <div class="doc-row-info">
+        <div class="doc-row-name">${d.name}</div>
+        <div class="doc-row-sub">
+          <div class="status-dot ${d.status==='done'?'dot-green':'dot-orange'}"></div>
+          ${c?c.name:'Non classé'} · ${d.date}
+        </div>
+      </div>
+      <span class="chevron">›</span>
+    </div>`;
+  }).join('');
+}
+
+let contractFilterId = null;
+function filterByContract(id){contractFilterId=id;renderDocs();}
+
+function renderDocs(){
+  const q=(document.getElementById('searchInput')||{value:''}).value.toLowerCase();
+  const list=document.getElementById('docsList');
+  const empty=document.getElementById('docsEmpty');
+  let f=docs.filter(d=>{
+    if(contractFilterId&&d.contractId!==contractFilterId) return false;
+    if(activeFilter==='done'&&d.status!=='done') return false;
+    if(activeFilter==='pending'&&d.status==='done') return false;
+    if(q&&!d.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if(!f.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const c=contracts.find(x=>x.id===contractFilterId);
+  list.innerHTML=f.map(d=>{
+    const ct=contracts.find(x=>x.id===d.contractId);
+    const isImg=d.type&&d.type.startsWith('image/');
+    return `<div class="doc-item" onclick="openDetail(${JSON.stringify(d.id)})">
+      <div class="di-thumb">${isImg&&d.data?`<img src="${d.data}">`:`<span>${d.docIcon}</span>`}</div>
+      <div class="di-info">
+        <div class="di-name">${d.name}</div>
+        <div class="di-contract">${ct?`<span style="width:7px;height:7px;border-radius:50%;background:${ct.color};display:inline-block;flex-shrink:0"></span>${ct.name}`:'⚠ Non classé'}</div>
+      </div>
+      <span class="di-badge ${d.status==='done'?'badge-done':'badge-pending'}">${d.status==='done'?'Classé':'Attente'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderContractsFull(){
+  const el=document.getElementById('contractListFull');
+  if(!contracts.length){el.innerHTML='<div class="empty"><div class="empty-icon">📁</div><p>Aucun contrat.<br>Créez-en un pour commencer.</p></div>';return;}
+  el.innerHTML=contracts.map(c=>{
+    const cnt=docs.filter(d=>d.contractId===c.id).length;
+    return `<div class="cl-item" onclick="">
+      <div class="cl-color" style="background:${c.color}20">📁</div>
+      <div class="cl-info">
+        <div class="cl-name">${c.name}</div>
+        <div class="cl-meta">${c.client||''} ${c.ref?'· '+c.ref:''}</div>
+      </div>
+      <div class="cl-count">${cnt}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateBadge(){
+  const n=docs.filter(d=>d.status==='pending').length;
+  const b=document.getElementById('pendingBadge');
+  b.style.display=n?'flex':'none';
+  b.textContent=n;
+}
+
+function setFilter(f,el){
+  activeFilter=f;contractFilterId=null;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderDocs();
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+const titles={home:'',docs:'Documents',contracts:'Contrats'};
+function goPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  const ni=document.getElementById('nav-'+p);
+  if(ni) ni.classList.add('active');
+  document.getElementById('topbarTitle').textContent=titles[p]||'';
+  currentPage=p;
+  if(p==='docs') renderDocs();
+  if(p==='contracts') renderContractsFull();
+}
+
+// ══════════════════════════════════════════
+// CAMERA (iPhone)
+// ══════════════════════════════════════════
+async function openCamera(){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}
+    });
+    document.getElementById('camVideo').srcObject=camStream;
+    document.getElementById('cameraOverlay').classList.add('open');
+  }catch(e){
+    // Fallback sur l'input file natif iOS
+    toast('Redirection vers la galerie…','info');
+    const inp=document.createElement('input');
+    inp.type='file';inp.accept='image/*';inp.capture='environment';
+    inp.onchange=ev=>handleFiles(ev.target.files);
+    inp.click();
+  }
+}
+
+function closeCamera(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  document.getElementById('cameraOverlay').classList.remove('open');
+}
+
+function capturePhoto(){
+  const v=document.getElementById('camVideo');
+  const c=document.getElementById('camCanvas');
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  // Flash
+  const fl=document.getElementById('flash');
+  fl.classList.add('go');setTimeout(()=>fl.classList.remove('go'),150);
+  c.toBlob(blob=>{
+    const ts=new Date();
+    const name=`Scan_${ts.getFullYear()}${String(ts.getMonth()+1).padStart(2,'0')}${String(ts.getDate()).padStart(2,'0')}_${String(ts.getHours()).padStart(2,'0')}${String(ts.getMinutes()).padStart(2,'0')}${String(ts.getSeconds()).padStart(2,'0')}.jpg`;
+    handleFiles([new File([blob],name,{type:'image/jpeg'})]);
+    closeCamera();
+    toast('📸 Document scanné !','success');
+  },'image/jpeg',0.92);
+}
+
+// ══════════════════════════════════════════
+// DETAIL SHEET
+// ══════════════════════════════════════════
+function openDetail(id){
+  const d=docs.find(x=>x.id==id);
+  if(!d) return;
+  selectedDocId=d.id;
+  const isImg=d.type&&d.type.startsWith('image/');
+  document.getElementById('sheetPreview').innerHTML=isImg&&d.data?`<img src="${d.data}">`:`<span style="font-size:72px">${d.docIcon}</span>`;
+  document.getElementById('sName').textContent=d.name;
+  document.getElementById('sType').textContent=d.docType;
+  document.getElementById('sSize').textContent=fmtSize(d.size);
+  document.getElementById('sDate').textContent=d.date;
+  document.getElementById('sConf').textContent=d.confidence?d.confidence+'%':'—';
+  document.getElementById('sTags').innerHTML=(d.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  // Contract picker
+  const picker=document.getElementById('sheetPicker');
+  picker.innerHTML=[{id:'',name:'Non classé',color:'#475569'},...contracts].map(c=>`
+    <div class="cp-option ${d.contractId==c.id?'selected':''}" onclick="assignDoc(${JSON.stringify(c.id||'')})">
+      <div class="cp-dot" style="background:${c.color||'#475569'}"></div>
+      <span class="cp-name">${c.name}</span>
+      ${d.contractId==c.id?'<span class="cp-check">✓</span>':''}
+    </div>`).join('');
+  document.getElementById('sheetOverlay').classList.add('open');
+  document.getElementById('sheet').classList.add('open');
+}
+
+function closeSheet(){
+  selectedDocId=null;
+  document.getElementById('sheetOverlay').classList.remove('open');
+  document.getElementById('sheet').classList.remove('open');
+}
+
+function assignDoc(cid){
+  const d=docs.find(x=>x.id==selectedDocId);
+  if(!d) return;
+  d.contractId=cid||null;
+  d.status=cid?'done':'pending';
+  save();renderAll();
+  // Refresh picker
+  const picker=document.getElementById('sheetPicker');
+  picker.querySelectorAll('.cp-option').forEach(el=>{
+    const eid=el.onclick.toString().match(/assignDoc\(([^)]+)\)/)?.[1];
+    el.classList.remove('selected');
+    el.querySelector('.cp-check')?.remove();
+    if((eid==='""'&&!cid)||(eid===String(cid))){
+      el.classList.add('selected');
+      el.innerHTML+=`<span class="cp-check">✓</span>`;
+    }
+  });
+  const c=contracts.find(x=>x.id==cid);
+  toast(c?`📂 Assigné à "${c.name}"`:'Document non classé','success');
+}
+
+function autoClassifyOne(){
+  const d=docs.find(x=>x.id==selectedDocId);
+  if(!d) return;
+  d.status='pending';
+  setAI('working','Classification…');
+  setTimeout(()=>{
+    const r=aiClassify(d);
+    Object.assign(d,{contractId:r.contractId,tags:r.tags,confidence:r.confidence,status:r.contractId?'done':'pending'});
+    save();renderAll();setAI('ready','IA prête');
+    const c=contracts.find(x=>x.id===d.contractId);
+    toast(c?`🤖 Classé → "${c.name}" (${r.confidence}%)`:'⚠ Aucun contrat trouvé',c?'success':'info');
+    openDetail(d.id);
+  },700);
+}
+
+function deleteDoc(){
+  docs=docs.filter(x=>x.id!=selectedDocId);
+  closeSheet();save();renderAll();
+  toast('🗑️ Document supprimé','info');
+}
+
+// ══════════════════════════════════════════
+// AUTO CLASSIFY ALL
+// ══════════════════════════════════════════
+function autoClassifyAll(){
+  const pending=docs.filter(d=>d.status==='pending');
+  if(!pending.length){toast('Tous les documents sont classés ✓','info');return;}
+  setAI('working',`Classification de ${pending.length} docs…`);
+  let done=0;
+  pending.forEach((d,i)=>{
+    setTimeout(()=>{
+      const r=aiClassify(d);
+      Object.assign(d,{contractId:r.contractId,tags:r.tags,confidence:r.confidence,status:r.contractId?'done':'pending'});
+      done++;setProg(done/pending.length*100,`${done}/${pending.length}`);
+      if(done===pending.length){save();renderAll();setAI('ready','IA prête');toast(`🤖 ${done} documents classés`,'success');}
+    },i*150);
+  });
+}
+
+// ══════════════════════════════════════════
+// CONTRACTS
+// ══════════════════════════════════════════
+const SWATCHES = ['#4f6ef7','#7c3aed','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#f97316','#84cc16'];
+function openAddContract(){
+  // Build swatches
+  document.getElementById('colorRow').innerHTML=SWATCHES.map(c=>`
+    <div class="color-swatch${selectedColor===c?' selected':''}" style="background:${c}" onclick="pickColor('${c}',this)"></div>`).join('');
+  document.getElementById('contractModal').classList.add('open');
+}
+function closeModal(){document.getElementById('contractModal').classList.remove('open');}
+function pickColor(c,el){
+  selectedColor=c;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function saveContract(){
+  const name=document.getElementById('cName').value.trim();
+  if(!name){toast('Nom requis ⚠','info');return;}
+  contracts.push({
+    id:Date.now(),name,
+    client:document.getElementById('cClient').value.trim(),
+    ref:document.getElementById('cRef').value.trim(),
+    keywords:document.getElementById('cKw').value.trim(),
+    color:selectedColor,
+    date:new Date().toLocaleDateString('fr-FR')
+  });
+  save();renderAll();closeModal();
+  ['cName','cClient','cRef','cKw'].forEach(i=>document.getElementById(i).value='');
+  toast(`✅ Contrat créé`,'success');
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function exportAll(){
+  if(!docs.length){toast('Aucun document','info');return;}
+  const data=contracts.map(c=>({
+    contrat:c.name,ref:c.ref,client:c.client,
+    documents:docs.filter(d=>d.contractId===c.id).map(d=>({nom:d.name,type:d.docType,date:d.date,taille:fmtSize(d.size),confiance:d.confidence+'%',tags:d.tags}))
+  }));
+  const non=docs.filter(d=>!d.contractId);
+  if(non.length) data.push({contrat:'Non classés',documents:non.map(d=>({nom:d.name,type:d.docType,date:d.date}))});
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`scanai_${new Date().toISOString().slice(0,10)}.json`;a.click();
+  toast('📤 Export téléchargé','success');
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function setAI(s,t){
+  document.getElementById('aiDot').className='ai-dot'+(s==='working'?' working':'');
+  document.getElementById('aiText').textContent=t;
+  if(s==='ready') setProg(0,'');
+}
+function setProg(pct,lbl){
+  document.getElementById('pFill').style.width=pct+'%';
+  if(lbl) document.getElementById('aiText').textContent=lbl;
+}
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className=`toast toast-${type}`;el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+function fmtSize(b){
+  if(!b) return '—';
+  if(b<1024) return b+' o';
+  if(b<1048576) return (b/1024).toFixed(1)+' Ko';
+  return (b/1048576).toFixed(1)+' Mo';
+}
+
+// ══════════════════════════════════════════
+// DEMO
+// ══════════════════════════════════════════
+function loadDemo(){
+  if(contracts.length||docs.length) return;
+  contracts=[
+    {id:1001,name:'Dupont — Volets Roulants',client:'Dupont',ref:'REF-2024-001',color:'#4f6ef7',keywords:'volet,facture,devis,installation,dupont',date:'15/01/2024'},
+    {id:1002,name:'Martin — Portail Coulissant',client:'Martin',ref:'REF-2024-002',color:'#10b981',keywords:'portail,coulissant,martin,motorisation',date:'20/01/2024'},
+    {id:1003,name:'ACME — Rideaux Métalliques',client:'ACME',ref:'REF-2024-003',color:'#f59e0b',keywords:'rideau,metallique,acme,store',date:'25/01/2024'},
+  ];
+  docs=[
+    {id:2001,name:'facture_dupont_jan24.pdf',size:84320,type:'application/pdf',data:'',date:'15/01/2024',contractId:1001,docType:'facture',docIcon:'📕',tags:['PDF','facture'],status:'done',confidence:92},
+    {id:2002,name:'devis_portail_martin.pdf',size:62100,type:'application/pdf',data:'',date:'21/01/2024',contractId:1002,docType:'devis',docIcon:'📋',tags:['PDF','devis'],status:'done',confidence:87},
+    {id:2003,name:'bon_commande_rideau_acme.jpg',size:1240000,type:'image/jpeg',data:'',date:'26/01/2024',contractId:1003,docType:'commande',docIcon:'🛒',tags:['JPG','commande'],status:'done',confidence:90},
+    {id:2004,name:'Scan_20240127_094512.jpg',size:820000,type:'image/jpeg',data:'',date:'27/01/2024',contractId:null,docType:'photo',docIcon:'🖼️',tags:['JPG','photo'],status:'pending',confidence:0},
+  ];
+  save();
+}
+
+loadDemo();
+renderAll();
+</script>
+</body>
+</html>
